@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 8 — PIS & Pharmacy Automation · Interactive Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --ink:#0d1b2a; --ink-2:#1f2a44; --paper:#fdfbf6; --paper-2:#f5f0e6;
+  --line:#e8e0cf; --muted:#6b7280;
+  --plum:#5b2a86; --plum-soft:#efe6f6;
+  --teal:#0a7e8c; --teal-soft:#e0f3f4;
+  --rose:#c2185b; --rose-soft:#fce4ec;
+  --amber:#d97706; --amber-soft:#fef3c7;
+  --moss:#3f6b3a; --moss-soft:#e6f0e2;
+  --gold:#b8860b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'Inter',-apple-system,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+img{max-width:100%;height:auto;display:block}
+button{font-family:inherit;cursor:pointer;border:none}
+a{color:var(--plum)}
+
+/* ========= TOP BAR ========= */
+.topbar{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);background:rgba(253,251,246,.92)}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-family:'Fraunces',serif;font-weight:700;font-size:18px;color:var(--ink)}
+.brand-mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--plum) 0%,var(--teal) 100%);display:grid;place-items:center;color:#fff;font-family:'Fraunces',serif;font-weight:900;font-size:17px}
+.brand small{display:block;font-family:'Inter',sans-serif;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.topnav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.topnav button{background:transparent;color:var(--ink-2);padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;transition:.15s}
+.topnav button:hover{background:var(--paper-2)}
+.topnav button.active{background:var(--ink);color:#fff}
+.dl-btn{background:var(--plum);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.dl-btn:hover{background:#481f6b;transform:translateY(-1px)}
+
+/* ========= HERO ========= */
+.hero{max-width:1180px;margin:0 auto;padding:56px 28px 32px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--plum);margin-bottom:14px}
+.hero h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(36px,5.5vw,62px);line-height:1.02;margin:0 0 18px;color:var(--ink);letter-spacing:-.02em}
+.hero h1 em{font-style:italic;color:var(--plum);font-weight:700}
+.hero p.lede{font-size:18px;color:var(--ink-2);max-width:720px;margin:0 0 28px;line-height:1.6}
+.meta-strip{display:flex;gap:32px;flex-wrap:wrap;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:28px}
+.meta-strip > div{display:flex;flex-direction:column}
+.meta-strip span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.meta-strip strong{font-family:'Fraunces',serif;font-size:18px;color:var(--ink);font-weight:700;margin-top:2px}
+
+/* ========= SECTIONS ========= */
+.section{max-width:1180px;margin:0 auto;padding:48px 28px}
+.section-head{margin-bottom:36px}
+.section-head .kicker{margin-bottom:8px}
+.section-head h2{font-family:'Fraunces',serif;font-weight:800;font-size:38px;margin:0 0 10px;color:var(--ink);letter-spacing:-.01em}
+.section-head p{color:var(--ink-2);font-size:16px;max-width:720px;margin:0}
+
+/* ========= CARDS / EXERCISES ========= */
+.exercise{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;margin-bottom:28px;box-shadow:0 1px 0 rgba(0,0,0,.02),0 14px 40px -28px rgba(13,27,42,.18);position:relative;overflow:hidden}
+.exercise::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--plum)}
+.exercise.tier-basic::before{background:var(--moss)}
+.exercise.tier-moderate::before{background:var(--amber)}
+.exercise.tier-exam::before{background:var(--rose)}
+
+.ex-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.ex-num{font-family:'Fraunces',serif;font-size:46px;font-weight:900;color:var(--ink);line-height:.85;letter-spacing:-.03em}
+.ex-meta{flex:1;min-width:200px}
+.ex-tier{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:6px}
+.tier-basic .ex-tier{background:var(--moss-soft);color:var(--moss)}
+.tier-moderate .ex-tier{background:var(--amber-soft);color:var(--amber)}
+.tier-exam .ex-tier{background:var(--rose-soft);color:var(--rose)}
+.ex-meta h3{margin:0;font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--ink);line-height:1.25}
+.ex-modality{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-top:4px}
+
+.q-stem{font-size:16px;color:var(--ink-2);margin:0 0 22px;line-height:1.65}
+.q-figure{margin:0 0 22px;background:var(--paper-2);border-radius:14px;padding:24px;border:1px solid var(--line)}
+.q-figure-cap{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;font-style:italic}
+
+/* SVG diagrams */
+.dia{width:100%;max-width:560px;margin:0 auto;display:block}
+
+/* options */
+.opts{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.opt{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:.15s;text-align:left;width:100%;font-family:inherit;font-size:14px;color:var(--ink-2);line-height:1.5}
+.opt:hover{border-color:var(--plum);background:var(--plum-soft)}
+.opt-letter{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--paper-2);color:var(--ink-2);display:grid;place-items:center;font-weight:700;font-size:13px;font-family:'Fraunces',serif}
+.opt.correct{border-color:var(--moss);background:var(--moss-soft)}
+.opt.correct .opt-letter{background:var(--moss);color:#fff}
+.opt.wrong{border-color:var(--rose);background:var(--rose-soft)}
+.opt.wrong .opt-letter{background:var(--rose);color:#fff}
+.opt.dimmed{opacity:.55}
+
+/* feedback */
+.feedback{display:none;margin-top:14px;padding:18px 20px;border-radius:12px;background:var(--paper-2);border-left:4px solid var(--plum);font-size:14px;line-height:1.6;color:var(--ink-2)}
+.feedback.show{display:block;animation:slideIn .3s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.feedback strong{color:var(--ink);font-weight:700}
+.feedback .verdict{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-right:8px;vertical-align:1px}
+.feedback .v-correct{background:var(--moss);color:#fff}
+.feedback .v-wrong{background:var(--rose);color:#fff}
+.feedback .tip{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-2)}
+.feedback .tip::before{content:"💡 ";font-style:normal}
+
+/* free text / multi */
+.short-input{width:100%;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;color:var(--ink);background:#fff;resize:vertical;min-height:80px}
+.short-input:focus{outline:none;border-color:var(--plum)}
+.check-btn{background:var(--ink);color:#fff;padding:10px 22px;border-radius:10px;font-size:13px;font-weight:600;letter-spacing:.02em;transition:.15s}
+.check-btn:hover{background:var(--plum)}
+
+/* drag-match */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px}
+.match-col{display:flex;flex-direction:column;gap:8px}
+.match-col h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.match-item{padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:13px;cursor:pointer;transition:.15s}
+.match-item.selected{border-color:var(--plum);background:var(--plum-soft)}
+.match-item.matched-ok{border-color:var(--moss);background:var(--moss-soft)}
+.match-item.matched-bad{border-color:var(--rose);background:var(--rose-soft)}
+
+/* progress */
+.progress-rail{position:sticky;top:64px;z-index:40;background:var(--paper);padding:14px 0;border-bottom:1px solid var(--line)}
+.progress-rail-inner{max-width:1180px;margin:0 auto;padding:0 28px;display:flex;align-items:center;gap:18px}
+.progress-bar{flex:1;height:6px;background:var(--paper-2);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--plum),var(--teal));width:0%;transition:width .4s}
+.progress-text{font-size:12px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* footer */
+footer{background:var(--ink);color:#cdd5e0;padding:48px 28px;margin-top:80px;text-align:center}
+footer .brand-mark{margin:0 auto 16px}
+footer h3{font-family:'Fraunces',serif;color:#fff;font-size:22px;margin:0 0 6px;font-weight:700}
+footer p{margin:4px 0;font-size:13px;color:#9aa3b2}
+footer a{color:var(--gold)}
+
+/* mobile */
+@media(max-width:720px){
+  .section{padding:32px 20px}
+  .hero{padding:40px 20px 24px}
+  .exercise{padding:22px}
+  .ex-num{font-size:36px}
+  .match-grid{grid-template-columns:1fr}
+  .meta-strip{gap:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== TOP BAR ========== -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">SM</div>
+      <div>Week 8 · Interactive Practice<small>Informatics in Pharmacy Practice</small></div>
+    </div>
+    <nav class="topnav">
+      <button class="active" data-jump="hero">Start</button>
+      <button data-jump="pis-section">PIS</button>
+      <button data-jump="pas-section">Automation</button>
+      <button data-jump="capstone">Capstone</button>
+    </nav>
+    <button class="dl-btn" id="dlBtn">⬇ Download .docx</button>
+  </div>
+</div>
+
+<!-- progress -->
+<div class="progress-rail">
+  <div class="progress-rail-inner">
+    <span class="progress-text" id="pText">0 / 24 answered</span>
+    <div class="progress-bar"><div class="progress-fill" id="pFill"></div></div>
+    <span class="progress-text" id="pScore">Score: —</span>
+  </div>
+</div>
+
+<!-- ========== HERO ========== -->
+<section class="hero" id="hero">
+  <div class="kicker">Week 8 · Self-Paced Module · 90 minutes</div>
+  <h1>Master the digital <em>pharmacy stack</em> — from order to bedside.</h1>
+  <p class="lede">Twenty-four exercises across three difficulty tiers test what you learned in this week's lectures on Pharmacy Information Systems and Pharmacy Automation. Work at your own pace. Use the answer tips. Come back as often as you need.</p>
+
+  <div class="meta-strip">
+    <div><span>Duration</span><strong>45 + 45 min</strong></div>
+    <div><span>Exercises</span><strong>24 questions</strong></div>
+    <div><span>Tiers</span><strong>Basic · Moderate · Exam</strong></div>
+    <div><span>Topics</span><strong>PIS &nbsp;·&nbsp; Automation &nbsp;·&nbsp; Barcodes</strong></div>
+    <div><span>Instructor</span><strong>Dr. Samar J. Melhem</strong></div>
+  </div>
+</section>
+
+<!-- ========== PART 1 — PIS ========== -->
+<section class="section" id="pis-section">
+  <div class="section-head">
+    <div class="kicker">Part 1 · 45 minutes</div>
+    <h2>Pharmacy Information Systems</h2>
+    <p>Architecture, integration, the medication-use process, clinical decision support, and the human side of alerts. Twelve exercises.</p>
+  </div>
+
+<!-- ============ Q1 BASIC MCQ ============ -->
+<div class="exercise tier-basic" data-q="1">
+  <div class="ex-head">
+    <div class="ex-num">01</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Basic</span>
+      <h3>What does a PIS actually do?</h3>
+      <div class="ex-modality">Single best answer</div>
+    </div>
+  </div>
+  <p class="q-stem">Which statement BEST captures the purpose of a Pharmacy Information System?</p>
+  <div class="opts">
+    <button class="opt" data-correct="0">
+      <span class="opt-letter">A</span><span>It is the prescriber's screen for writing orders inside the EHR.</span></button>
+    <button class="opt" data-correct="1">
+      <span class="opt-letter">B</span><span>It is pharmacy-specific software that supports order verification, dispensing, inventory, clinical screening, and reporting across the medication-use process.</span></button>
+    <button class="opt" data-correct="0">
+      <span class="opt-letter">C</span><span>It is a billing platform used only by the pharmacy cashier desk.</span></button>
+    <button class="opt" data-correct="0">
+      <span class="opt-letter">D</span><span>It is a barcode scanner used at the bedside by nurses.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">Correct</span><strong>B is right.</strong> The PIS sits between CPOE (where the order is written) and BCMA (where it is given). It owns the pharmacist-facing workflow: verification, screening, dispensing, inventory, and quality reporting.
+    <div class="tip">Distractor A describes CPOE. D describes BCMA. C is far too narrow — billing is one of many business functions, not the whole system.</div>
+  </div>
+</div>
+
+<!-- ============ Q2 BASIC MATCH ============ -->
+<div class="exercise tier-basic" data-q="2">
+  <div class="ex-head">
+    <div class="ex-num">02</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Basic</span>
+      <h3>Match each architecture component to its definition</h3>
+      <div class="ex-modality">Click to pair · 5 matches</div>
+    </div>
+  </div>
+  <p class="q-stem">Tap a term on the left, then tap its matching definition on the right.</p>
+  <div class="match-grid" data-match-grid="m1">
+    <div class="match-col">
+      <h4>Term</h4>
+      <button class="match-item" data-side="L" data-key="server">Server</button>
+      <button class="match-item" data-side="L" data-key="workstation">Workstation</button>
+      <button class="match-item" data-side="L" data-key="application">Application</button>
+      <button class="match-item" data-side="L" data-key="database">Database</button>
+      <button class="match-item" data-side="L" data-key="cis">Clinical Information System</button>
+    </div>
+    <div class="match-col">
+      <h4>Definition</h4>
+      <button class="match-item" data-side="R" data-key="application">The user-facing software a pharmacist clicks through</button>
+      <button class="match-item" data-side="R" data-key="database">The organised, searchable store of patients, drugs and orders</button>
+      <button class="match-item" data-side="R" data-key="cis">A repository linking pharmacy with labs, nursing and ordering</button>
+      <button class="match-item" data-side="R" data-key="server">Centralised hardware that hosts everything and serves many users</button>
+      <button class="match-item" data-side="R" data-key="workstation">The terminal where order entry and verification happen</button>
+    </div>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">All matched</span>Server = hardware. Workstation = your computer. Application = the screens. Database = the data. CIS = the bigger ecosystem the pharmacy plugs into.
+    <div class="tip">When troubleshooting, ask "is the problem in the application, the database, the network, or the workstation?" — the four-block model usually narrows it in 30 seconds.</div>
+  </div>
+</div>
+
+<!-- ============ Q3 BASIC TRUE FALSE ============ -->
+<div class="exercise tier-basic" data-q="3">
+  <div class="ex-head">
+    <div class="ex-num">03</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Basic</span>
+      <h3>True or false?</h3>
+      <div class="ex-modality">Binary choice</div>
+    </div>
+  </div>
+  <p class="q-stem">"A pharmacy that uses a CPOE system no longer needs a separate Pharmacy Information System."</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">T</span><span>True — CPOE replaces the PIS once it is fully deployed.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">F</span><span>False — CPOE handles the prescribing step; the PIS still owns transcription, dispensing, screening, and inventory.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">False is correct.</span> CPOE and PIS are complementary, not interchangeable. CPOE captures the order at the source. The PIS receives that order and pharmacy-processes it: clinical screening, label generation, inventory deduction, and audit trail.
+    <div class="tip">A useful test: "Who is the primary user?" CPOE → physician. PIS → pharmacist. EHR → everyone, but no one in detail.</div>
+  </div>
+</div>
+
+<!-- ============ Q4 MODERATE — DIAGRAM ============ -->
+<div class="exercise tier-moderate" data-q="4">
+  <div class="ex-head">
+    <div class="ex-num">04</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>Read the integration diagram</h3>
+      <div class="ex-modality">Single best answer · with figure</div>
+    </div>
+  </div>
+  <p class="q-stem">Study the schematic of a hospital's medication ecosystem below.</p>
+  <div class="q-figure">
+    <svg class="dia" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#5b2a86"/></marker>
+      </defs>
+      <rect x="220" y="110" width="120" height="60" rx="10" fill="#5b2a86"/>
+      <text x="280" y="140" text-anchor="middle" fill="#fff" font-family="Inter" font-size="14" font-weight="700">PIS</text>
+      <text x="280" y="158" text-anchor="middle" fill="#efe6f6" font-family="Inter" font-size="10">Pharmacy core</text>
+
+      <rect x="40" y="30" width="120" height="50" rx="10" fill="#0a7e8c"/>
+      <text x="100" y="60" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13" font-weight="600">CPOE</text>
+      <rect x="400" y="30" width="120" height="50" rx="10" fill="#3f6b3a"/>
+      <text x="460" y="60" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13" font-weight="600">EHR / LIS</text>
+      <rect x="40" y="200" width="120" height="50" rx="10" fill="#d97706"/>
+      <text x="100" y="230" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13" font-weight="600">ADC</text>
+      <rect x="400" y="200" width="120" height="50" rx="10" fill="#c2185b"/>
+      <text x="460" y="230" text-anchor="middle" fill="#fff" font-family="Inter" font-size="13" font-weight="600">BCMA</text>
+
+      <line x1="160" y1="80"  x2="220" y2="120" stroke="#5b2a86" stroke-width="2.5" marker-end="url(#arr)"/>
+      <line x1="400" y1="80"  x2="340" y2="120" stroke="#5b2a86" stroke-width="2.5" marker-end="url(#arr)"/>
+      <line x1="220" y1="160" x2="160" y2="200" stroke="#5b2a86" stroke-width="2.5" marker-end="url(#arr)"/>
+      <line x1="340" y1="160" x2="400" y2="200" stroke="#5b2a86" stroke-width="2.5" marker-end="url(#arr)"/>
+    </svg>
+    <p class="q-figure-cap">Figure 4 · The PIS as the hub. Orders flow in from CPOE; clinical context flows in from EHR/LIS; dispense events flow out to ADC and BCMA.</p>
+  </div>
+  <p class="q-stem">A drug–lab interaction (e.g. vancomycin trough vs. SCr) is being checked inside the PIS. Which arrow on the diagram is MOST critical for this check to function?</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>CPOE → PIS</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>EHR/LIS → PIS</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>PIS → ADC</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>PIS → BCMA</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">B.</span> The check needs the latest serum creatinine — that lives in the LIS and reaches the PIS through the EHR/LIS interface. Without that flow, the screening rule has nothing to compare against.
+    <div class="tip">Memorise this rhythm: "rules need data". Every clinical decision support check is only as good as the freshest data feeding it.</div>
+  </div>
+</div>
+
+<!-- ============ Q5 MODERATE EMQ ============ -->
+<div class="exercise tier-moderate" data-q="5">
+  <div class="ex-head">
+    <div class="ex-num">05</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>Extended matching: pick the best PIS feature for each scenario</h3>
+      <div class="ex-modality">Single best answer × 3 mini-cases</div>
+    </div>
+  </div>
+  <p class="q-stem">For each clinical situation, choose the ONE PIS capability that most directly addresses it.</p>
+
+  <p style="font-weight:600;color:var(--ink);margin-top:18px">5a. A pharmacist needs to prepare 84 doses of cefazolin for the morning round on Ward 4A.</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>Drug–drug interaction screening</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>Batch processing of medication labels</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>Allergy alert</span></button>
+  </div>
+
+  <p style="font-weight:600;color:var(--ink);margin-top:18px">5b. A neonate needs a vancomycin dose calculated from weight and renal function.</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>Print redirection</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">B</span><span>Inventory reorder threshold</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">C</span><span>Automated dose & rate calculation</span></button>
+  </div>
+
+  <p style="font-weight:600;color:var(--ink);margin-top:18px">5c. A regulator asks for every dispense of tramadol over the past four years.</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>Tall-man lettering on labels</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>Long-term audit trail and data retrieval</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>Drug–food interaction check</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">5a B · 5b C · 5c B.</span> Batch processing transforms 84 individual label prints into one workflow. Auto-calculation removes a major paediatric error source. Audit retention is a regulatory feature, not a clinical one — but if it isn't there on day one, no amount of skill recovers it on audit day.
+    <div class="tip">When you read a scenario, ask "what is the bottleneck?" — labour, calculation, memory, or compliance. That answer points to the feature.</div>
+  </div>
+</div>
+
+<!-- ============ Q6 MODERATE TYPED ============ -->
+<div class="exercise tier-moderate" data-q="6">
+  <div class="ex-head">
+    <div class="ex-num">06</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>Define it in your own words</h3>
+      <div class="ex-modality">Short answer · self-checked</div>
+    </div>
+  </div>
+  <p class="q-stem">In two or three sentences, explain what "alert fatigue" is and give one practical mitigation strategy.</p>
+  <textarea class="short-input" placeholder="Type your answer here…"></textarea>
+  <div style="margin-top:12px"><button class="check-btn" data-reveal>Reveal model answer</button></div>
+  <div class="feedback">
+    <strong>Model answer.</strong> Alert fatigue is the desensitisation that occurs when pharmacists are exposed to so many low-value pop-ups that they begin to dismiss them reflexively — including the rare critical alert that could prevent patient harm. The most effective mitigation is to <em>tier</em> alerts: a hard stop only for life-threatening issues, a soft warning for moderate ones, and suppression of duplicate firings within the same encounter, with monthly audit of override patterns.
+    <div class="tip">Avoid the trap of saying "train pharmacists to be more careful". That's a behavioural fix to a system problem — it doesn't scale and it shifts blame to humans.</div>
+  </div>
+</div>
+
+<!-- ============ Q7 MODERATE — INTEGRATED VS INTERFACED ============ -->
+<div class="exercise tier-moderate" data-q="7">
+  <div class="ex-head">
+    <div class="ex-num">07</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>Integrated or interfaced?</h3>
+      <div class="ex-modality">Single best answer · case</div>
+    </div>
+  </div>
+  <p class="q-stem">A 200-bed Jordanian hospital purchases its EHR, PIS, LIS, and radiology system from one vendor, all sharing one database and one upgrade cycle. Two years later, leadership finds the PIS module weak in oncology dosing and considers replacing only the PIS module — but cannot, because the database is shared. This is a textbook trade-off of which architecture?</p>
+  <div class="opts">
+    <button class="opt" data-correct="1"><span class="opt-letter">A</span><span>Integrated — gains seamless data flow at the cost of vendor lock-in.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">B</span><span>Interfaced — flexibility in module choice at the cost of complexity.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>Standalone — no integration at all.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>Cloud-only — vendor handles everything remotely.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">A.</span> One vendor + one database = integrated. The benefit (no interfaces to maintain) is also the cost (you cannot swap one module without rebuilding the rest).
+    <div class="tip">There is no universally correct answer between integrated and interfaced. There is only the question "what trade-off can your institution live with for the next 7 years?" — that is the real informatics decision.</div>
+  </div>
+</div>
+
+<!-- ============ Q8 MODERATE — DATA ELEMENTS ============ -->
+<div class="exercise tier-moderate" data-q="8">
+  <div class="ex-head">
+    <div class="ex-num">08</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>Which data element is missing?</h3>
+      <div class="ex-modality">Single best answer</div>
+    </div>
+  </div>
+  <p class="q-stem">A pharmacist receives a new order in the PIS that contains: patient name, MRN, drug name, dose, route, frequency, and start date. The pharmacist cannot perform a clinical check. Which element is MOST likely missing?</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>Insurance information</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>Allergies and recent lab values (e.g., SCr)</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>Bed location</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>Admission date</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">B.</span> Without allergies and renal function the PIS cannot run drug-allergy or renal-dose checks. The other elements matter for billing and logistics but not for clinical screening.
+    <div class="tip">When you onboard a new PIS interface, the first question to ask the IT team is: "are allergies and labs flowing in real time, or only at admission?" — the answer changes which checks you can trust.</div>
+  </div>
+</div>
+
+<!-- ============ Q9 MODERATE — TYPED SCENARIO ============ -->
+<div class="exercise tier-moderate" data-q="9">
+  <div class="ex-head">
+    <div class="ex-num">09</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>Workflow design</h3>
+      <div class="ex-modality">Short answer · self-checked</div>
+    </div>
+  </div>
+  <p class="q-stem">Write three PIS features you would insist on when configuring a new community pharmacy chain in Amman. Justify each in one line.</p>
+  <textarea class="short-input" placeholder="Feature 1 — because…&#10;Feature 2 — because…&#10;Feature 3 — because…"></textarea>
+  <div style="margin-top:12px"><button class="check-btn" data-reveal>Reveal model answer</button></div>
+  <div class="feedback">
+    <strong>Strong answers usually include any three of:</strong>
+    <ul style="margin:8px 0 0 18px;padding:0">
+      <li><strong>Patient profile shared across branches</strong> — so a warfarin patient filling in Sweifieh is screened against a ciprofloxacin filled in Abdoun.</li>
+      <li><strong>Tiered drug-interaction alerts</strong> — to prevent override-everything fatigue.</li>
+      <li><strong>Tall-man lettering</strong> on labels for LASA medications (hydrOXYzine vs hydrALAZINE).</li>
+      <li><strong>Auto-renal-dose calculator</strong> tied to most recent SCr from the patient profile.</li>
+      <li><strong>Long-term audit retention</strong> meeting JFDA requirements out of the box.</li>
+      <li><strong>Controlled-substance perpetual inventory</strong> with daily reconciliation.</li>
+    </ul>
+    <div class="tip">Generic answers like "user-friendly interface" don't earn marks in exam settings. Be specific and link each feature to a patient-safety outcome.</div>
+  </div>
+</div>
+
+<!-- ============ Q10 EXAM — CASE ============ -->
+<div class="exercise tier-exam" data-q="10">
+  <div class="ex-head">
+    <div class="ex-num">10</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Exam</span>
+      <h3>Clinical alert prioritisation</h3>
+      <div class="ex-modality">Single best answer · case</div>
+    </div>
+  </div>
+  <p class="q-stem">A 71-year-old woman with eGFR 28 mL/min and a documented anaphylactic penicillin allergy is admitted for community-acquired pneumonia. The intern orders <em>amoxicillin–clavulanate 1.2 g IV q8h</em>. Three alerts fire simultaneously in the PIS:</p>
+  <ol style="color:var(--ink-2);font-size:14px;margin:0 0 18px 22px">
+    <li>Drug–drug interaction with the patient's existing warfarin (moderate)</li>
+    <li>Drug–allergy: anaphylaxis to penicillin class (severe)</li>
+    <li>Renal dose adjustment required (moderate)</li>
+  </ol>
+  <p class="q-stem">Which alert should the pharmacist resolve FIRST, and what action should they take?</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>Resolve the warfarin interaction first by adjusting the INR target.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>Resolve the anaphylaxis allergy first — contact the prescriber and refuse to dispense until the drug class is changed.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>Resolve the renal dose alert first by halving the dose and proceeding.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>Override all three alerts so the patient receives antibiotics within the sepsis window.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">B is correct.</span> A documented anaphylactic reaction is an absolute contraindication. Renal dosing and drug interactions are clinically important — but they assume the patient should receive the drug at all. Once the prescriber switches to a non-beta-lactam (e.g. levofloxacin renally adjusted), the other two alerts can be addressed in turn.
+    <div class="tip">In real practice, severity ranking comes first, then reversibility. Anaphylaxis is severe AND irreversible-once-given. That always wins the queue.</div>
+  </div>
+</div>
+
+<!-- ============ Q11 EXAM ============ -->
+<div class="exercise tier-exam" data-q="11">
+  <div class="ex-head">
+    <div class="ex-num">11</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Exam</span>
+      <h3>Storage failure scenario</h3>
+      <div class="ex-modality">Single best answer</div>
+    </div>
+  </div>
+  <p class="q-stem">A hospital is audited and asked to produce all dispensing records for a particular controlled substance from 5 years ago. The IT team reports that records older than 3 years were silently archived to a backup tape that has since failed. From a PIS-design standpoint, the ROOT cause of this failure is:</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>The pharmacist did not document well enough at the time of dispense.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">B</span><span>The regulator's request was unreasonable.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">C</span><span>Retention and retrieval requirements were not designed into the PIS storage strategy from day one, and backups were never test-restored.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>The PIS vendor should have warned the hospital automatically.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">C.</span> Retention is a design choice, not an accident. A backup that has never been tested is a hope, not a backup. Both failures sit with the pharmacy and IT leadership, not the front-line user or the vendor.
+    <div class="tip">A common interview question for informatics roles: "How often do you test your restores?" — the only acceptable answer is "regularly, on a schedule, with a documented log".</div>
+  </div>
+</div>
+
+<!-- ============ Q12 EXAM SHORT ============ -->
+<div class="exercise tier-exam" data-q="12">
+  <div class="ex-head">
+    <div class="ex-num">12</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Exam</span>
+      <h3>Five-rights alignment</h3>
+      <div class="ex-modality">Short answer · self-checked</div>
+    </div>
+  </div>
+  <p class="q-stem">List the five rights of medication administration and, for EACH right, name one PIS or downstream system that helps verify it.</p>
+  <textarea class="short-input" placeholder="Right patient — verified by …&#10;Right drug — verified by …&#10;Right dose — verified by …&#10;Right route — verified by …&#10;Right time — verified by …"></textarea>
+  <div style="margin-top:12px"><button class="check-btn" data-reveal>Reveal model answer</button></div>
+  <div class="feedback">
+    <strong>Model answer.</strong>
+    <ul style="margin:8px 0 0 18px;padding:0">
+      <li><strong>Right patient</strong> — BCMA wristband scan against the EHR record.</li>
+      <li><strong>Right drug</strong> — barcode on the unit-dose package matched to the order in the PIS.</li>
+      <li><strong>Right dose</strong> — auto-calculation in the PIS plus pharmacist verification before label release.</li>
+      <li><strong>Right route</strong> — validated against the order set inside CPOE/PIS, displayed on the BCMA screen.</li>
+      <li><strong>Right time</strong> — standard administration times in the PIS, enforced by the BCMA timing window.</li>
+    </ul>
+    <div class="tip">No single system delivers all five rights. The closed loop is what makes it work — break any link and the safety net opens.</div>
+  </div>
+</div>
+
+</section>
+
+<!-- ========== PART 2 — AUTOMATION ========== -->
+<section class="section" id="pas-section">
+  <div class="section-head">
+    <div class="kicker">Part 2 · 45 minutes</div>
+    <h2>Pharmacy Automation &amp; Barcodes</h2>
+    <p>ADCs, robots, unit-dose packaging, BCMA, and the three barcode types every pharmacist must recognise. Twelve more exercises.</p>
+  </div>
+
+<!-- ============ Q13 BASIC — BARCODE ID ============ -->
+<div class="exercise tier-basic" data-q="13">
+  <div class="ex-head">
+    <div class="ex-num">13</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Basic</span>
+      <h3>Identify the barcode</h3>
+      <div class="ex-modality">Visual recognition · single best</div>
+    </div>
+  </div>
+  <p class="q-stem">Look at the schematic below. Which barcode type is shown, and where would you most expect to find it in pharmacy practice?</p>
+  <div class="q-figure">
+    <svg class="dia" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" style="max-width:280px">
+      <rect width="320" height="200" fill="#fff"/>
+      <!-- data matrix grid (square) -->
+      <g transform="translate(80,30)">
+        <!-- L finder -->
+        <rect x="0" y="0" width="8" height="120" fill="#0d1b2a"/>
+        <rect x="0" y="112" width="120" height="8" fill="#0d1b2a"/>
+        <!-- clock track top & right -->
+        <g fill="#0d1b2a">
+          <rect x="8"  y="0" width="8" height="8"/><rect x="24" y="0" width="8" height="8"/><rect x="40" y="0" width="8" height="8"/><rect x="56" y="0" width="8" height="8"/><rect x="72" y="0" width="8" height="8"/><rect x="88" y="0" width="8" height="8"/><rect x="104" y="0" width="8" height="8"/>
+          <rect x="112" y="8" width="8" height="8"/><rect x="112" y="24" width="8" height="8"/><rect x="112" y="40" width="8" height="8"/><rect x="112" y="56" width="8" height="8"/><rect x="112" y="72" width="8" height="8"/><rect x="112" y="88" width="8" height="8"/><rect x="112" y="104" width="8" height="8"/>
+        </g>
+        <!-- random data modules -->
+        <g fill="#0d1b2a">
+          <rect x="16" y="16" width="8" height="8"/><rect x="32" y="16" width="8" height="8"/><rect x="56" y="16" width="8" height="8"/><rect x="80" y="16" width="8" height="8"/><rect x="96" y="16" width="8" height="8"/>
+          <rect x="24" y="24" width="8" height="8"/><rect x="48" y="24" width="8" height="8"/><rect x="72" y="24" width="8" height="8"/><rect x="88" y="24" width="8" height="8"/>
+          <rect x="16" y="32" width="8" height="8"/><rect x="40" y="32" width="8" height="8"/><rect x="64" y="32" width="8" height="8"/><rect x="96" y="32" width="8" height="8"/>
+          <rect x="24" y="40" width="8" height="8"/><rect x="32" y="40" width="8" height="8"/><rect x="56" y="40" width="8" height="8"/><rect x="72" y="40" width="8" height="8"/><rect x="80" y="40" width="8" height="8"/>
+          <rect x="16" y="48" width="8" height="8"/><rect x="48" y="48" width="8" height="8"/><rect x="64" y="48" width="8" height="8"/><rect x="96" y="48" width="8" height="8"/>
+          <rect x="32" y="56" width="8" height="8"/><rect x="40" y="56" width="8" height="8"/><rect x="72" y="56" width="8" height="8"/><rect x="88" y="56" width="8" height="8"/>
+          <rect x="16" y="64" width="8" height="8"/><rect x="48" y="64" width="8" height="8"/><rect x="56" y="64" width="8" height="8"/><rect x="80" y="64" width="8" height="8"/><rect x="96" y="64" width="8" height="8"/>
+          <rect x="24" y="72" width="8" height="8"/><rect x="40" y="72" width="8" height="8"/><rect x="64" y="72" width="8" height="8"/><rect x="88" y="72" width="8" height="8"/>
+          <rect x="16" y="80" width="8" height="8"/><rect x="32" y="80" width="8" height="8"/><rect x="56" y="80" width="8" height="8"/><rect x="72" y="80" width="8" height="8"/><rect x="96" y="80" width="8" height="8"/>
+          <rect x="24" y="88" width="8" height="8"/><rect x="48" y="88" width="8" height="8"/><rect x="80" y="88" width="8" height="8"/><rect x="88" y="88" width="8" height="8"/>
+          <rect x="16" y="96" width="8" height="8"/><rect x="40" y="96" width="8" height="8"/><rect x="64" y="96" width="8" height="8"/><rect x="72" y="96" width="8" height="8"/><rect x="96" y="96" width="8" height="8"/>
+        </g>
+      </g>
+      <text x="160" y="180" text-anchor="middle" font-family="Inter" font-size="11" fill="#6b7280">L-finder + clock track + matrix data</text>
+    </svg>
+    <p class="q-figure-cap">Figure 13 · Two-dimensional matrix symbology with a solid L-shaped finder pattern on the left/bottom and an alternating clock track on the top/right.</p>
+  </div>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>UPC-A — found on commercial OTC packages at the point-of-sale.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">B</span><span>Code 128 — found on pharmacy-generated repackaging labels.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">C</span><span>GS1 DataMatrix — found on unit-dose vials, ampoules, and serialised prescription packs.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>QR code — found in consumer marketing materials.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">C.</span> The dead giveaway is the L-shaped solid finder pattern and the alternating "clock track" on the opposite two edges — these are unique to the Data Matrix family. GS1 DataMatrix is the version pharma uses because it can carry GTIN, lot, expiry and serial number in one tiny square — exactly what fits on a vial cap.
+    <div class="tip">Linear (1D) barcodes look like fences. Matrix (2D) barcodes look like crosswords. If it has a square shape with a solid corner, think Data Matrix.</div>
+  </div>
+</div>
+
+<!-- ============ Q14 BASIC — BARCODE ANATOMY ============ -->
+<div class="exercise tier-basic" data-q="14">
+  <div class="ex-head">
+    <div class="ex-num">14</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Basic</span>
+      <h3>Anatomy of a 1D barcode</h3>
+      <div class="ex-modality">Visual labelling · single best</div>
+    </div>
+  </div>
+  <p class="q-stem">In the diagram below, what is the function of the highlighted "quiet zone" surrounding the bars?</p>
+  <div class="q-figure">
+    <svg class="dia" viewBox="0 0 480 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="480" height="180" fill="#fff"/>
+      <!-- quiet zone background -->
+      <rect x="40" y="30" width="400" height="100" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <!-- bars -->
+      <g fill="#0d1b2a">
+        <rect x="120" y="50" width="3" height="60"/>
+        <rect x="125" y="50" width="2" height="60"/>
+        <rect x="130" y="50" width="5" height="60"/>
+        <rect x="138" y="50" width="2" height="60"/>
+        <rect x="143" y="50" width="3" height="60"/>
+        <rect x="150" y="50" width="6" height="60"/>
+        <rect x="160" y="50" width="2" height="60"/>
+        <rect x="166" y="50" width="4" height="60"/>
+        <rect x="173" y="50" width="3" height="60"/>
+        <rect x="180" y="50" width="5" height="60"/>
+        <rect x="188" y="50" width="2" height="60"/>
+        <rect x="194" y="50" width="6" height="60"/>
+        <rect x="204" y="50" width="3" height="60"/>
+        <rect x="211" y="50" width="2" height="60"/>
+        <rect x="216" y="50" width="5" height="60"/>
+        <rect x="225" y="50" width="3" height="60"/>
+        <rect x="232" y="50" width="4" height="60"/>
+        <rect x="240" y="50" width="2" height="60"/>
+        <rect x="246" y="50" width="6" height="60"/>
+        <rect x="256" y="50" width="3" height="60"/>
+        <rect x="263" y="50" width="2" height="60"/>
+        <rect x="269" y="50" width="5" height="60"/>
+        <rect x="278" y="50" width="3" height="60"/>
+        <rect x="285" y="50" width="4" height="60"/>
+        <rect x="293" y="50" width="2" height="60"/>
+        <rect x="299" y="50" width="6" height="60"/>
+        <rect x="309" y="50" width="3" height="60"/>
+        <rect x="316" y="50" width="5" height="60"/>
+        <rect x="325" y="50" width="2" height="60"/>
+        <rect x="332" y="50" width="3" height="60"/>
+        <rect x="340" y="50" width="4" height="60"/>
+        <rect x="348" y="50" width="2" height="60"/>
+        <rect x="355" y="50" width="6" height="60"/>
+      </g>
+      <text x="240" y="125" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#0d1b2a">8 4 0 1 2 3 4 5 6 7 8 9</text>
+      <text x="60" y="155" font-family="Inter" font-size="11" fill="#d97706" font-weight="600">← quiet zone</text>
+      <text x="395" y="155" font-family="Inter" font-size="11" fill="#d97706" font-weight="600">quiet zone →</text>
+    </svg>
+    <p class="q-figure-cap">Figure 14 · A 1D linear barcode with the quiet zones highlighted in dashed amber on either side.</p>
+  </div>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>It encodes the product's expiry date.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>It is a mandatory blank margin so the scanner can detect where the barcode begins and ends.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>It is decorative space for the manufacturer's logo.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>It contains the check digit.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">B.</span> The quiet zone is a required clear area (no print, no graphics) on either side of every barcode. Without it, scanners cannot reliably detect the start and stop characters. Many "this won't scan" complaints in pharmacy actually come from a sticker or tape running through the quiet zone.
+    <div class="tip">Field tip: when relabelling, always leave the quiet zone untouched. A few millimetres of white space is the cheapest patient-safety control you'll ever apply.</div>
+  </div>
+</div>
+
+<!-- ============ Q15 BASIC MATCH ============ -->
+<div class="exercise tier-basic" data-q="15">
+  <div class="ex-head">
+    <div class="ex-num">15</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Basic</span>
+      <h3>Match each automation system to its primary user</h3>
+      <div class="ex-modality">Click to pair · 4 matches</div>
+    </div>
+  </div>
+  <p class="q-stem">Tap a system on the left, then its primary user on the right.</p>
+  <div class="match-grid" data-match-grid="m2">
+    <div class="match-col">
+      <h4>Automation system</h4>
+      <button class="match-item" data-side="L" data-key="adc">Automated Dispensing Cabinet (ADC)</button>
+      <button class="match-item" data-side="L" data-key="robot">Robotic carousel in central pharmacy</button>
+      <button class="match-item" data-side="L" data-key="udp">Unit-dose packaging machine</button>
+      <button class="match-item" data-side="L" data-key="bcma">BCMA bedside scanner</button>
+    </div>
+    <div class="match-col">
+      <h4>Primary user</h4>
+      <button class="match-item" data-side="R" data-key="bcma">Nurse at the bedside, just before administration</button>
+      <button class="match-item" data-side="R" data-key="robot">Pharmacy technician loading + pharmacist verifying</button>
+      <button class="match-item" data-side="R" data-key="udp">Technician operating; pharmacist QC at the end</button>
+      <button class="match-item" data-side="R" data-key="adc">Nurse on the ward; pharmacist remote-managing inventory</button>
+    </div>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">All matched.</span> Each device sits in a different physical place — ADC on the ward, robot in central pharmacy, packaging machine in the prep room, BCMA at the bedside — and each has a different primary user. Knowing this map is the first step to redesigning a workflow.
+    <div class="tip">Pharmacist value is highest where the device is "dumb": robots and ADCs need humans to define the rules, audit overrides, and resolve discrepancies.</div>
+  </div>
+</div>
+
+<!-- ============ Q16 MODERATE — BARCODE COMPARE TABLE ============ -->
+<div class="exercise tier-moderate" data-q="16">
+  <div class="ex-head">
+    <div class="ex-num">16</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>Pick the right barcode for the job</h3>
+      <div class="ex-modality">Single best answer × 3</div>
+    </div>
+  </div>
+
+  <p style="font-weight:600;color:var(--ink);margin-top:18px">16a. Identifying a box of paracetamol 500 mg tablets at the OTC counter scanner.</p>
+  <div class="opts">
+    <button class="opt" data-correct="1"><span class="opt-letter">A</span><span>UPC-A / EAN-13</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">B</span><span>Code 128</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>GS1 DataMatrix</span></button>
+  </div>
+
+  <p style="font-weight:600;color:var(--ink);margin-top:18px">16b. Labelling a hospital-repackaged unit dose of metoprolol with a custom alphanumeric internal ID.</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>UPC-A / EAN-13</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>Code 128</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>QR code</span></button>
+  </div>
+
+  <p style="font-weight:600;color:var(--ink);margin-top:18px">16c. Placing GTIN, lot, expiry and serial number on a 5 mL vaccine vial cap.</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>UPC-A / EAN-13</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">B</span><span>Code 128</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">C</span><span>GS1 DataMatrix</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">16a A · 16b B · 16c C.</span> UPC/EAN is the global retail standard. Code 128 is the workhorse for pharmacy-generated alphanumeric labels. GS1 DataMatrix wins when you need to fit four data elements into a stamp-sized space — which is exactly the DSCSA / FMD serialisation use case.
+    <div class="tip">Memorise this triad: <strong>retail = UPC, repacking = 128, vials = DataMatrix</strong>. It will get you through 80% of barcode questions on any exam.</div>
+  </div>
+</div>
+
+<!-- ============ Q17 MODERATE — GS1 ANATOMY ============ -->
+<div class="exercise tier-moderate" data-q="17">
+  <div class="ex-head">
+    <div class="ex-num">17</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>Decode the GS1 string</h3>
+      <div class="ex-modality">Single best answer · structured data</div>
+    </div>
+  </div>
+  <p class="q-stem">A scanner reads the following from a vaccine vial:</p>
+  <div class="q-figure" style="text-align:center">
+    <code style="font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--plum);background:#fff;padding:14px 22px;border-radius:8px;border:1px dashed var(--line);display:inline-block">(01)09521101530001 (17)280930 (10)AB-123 (21)98765</code>
+    <p class="q-figure-cap">Figure 17 · Human-readable interpretation (HRI) of a GS1 element string. Numbers in parentheses are Application Identifiers.</p>
+  </div>
+  <p class="q-stem">Which statement BEST interprets this string?</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>The product expires on 30 September 2017 and was made in lot 98765.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>GTIN 09521101530001, expiry 30 September 2028, lot AB-123, serial number 98765.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>This is a UPC code with no expiry information.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>The whole string is the GTIN; the other numbers are check digits.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">B.</span> Each Application Identifier (AI) tells the scanner what kind of data follows. <code>(01)</code> = GTIN. <code>(17)</code> = expiry in YYMMDD. <code>(10)</code> = batch/lot. <code>(21)</code> = serial number. Together, GTIN + serial = a globally unique identifier for THIS pack — the foundation of track-and-trace.
+    <div class="tip">DSCSA and EU FMD require all four of those AIs for prescription medicines. Without serial number, you cannot prove authenticity at dispensing.</div>
+  </div>
+</div>
+
+<!-- ============ Q18 MODERATE — TROUBLESHOOTING ============ -->
+<div class="exercise tier-moderate" data-q="18">
+  <div class="ex-head">
+    <div class="ex-num">18</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>The scanner won't read</h3>
+      <div class="ex-modality">Single best answer</div>
+    </div>
+  </div>
+  <p class="q-stem">A nurse repeatedly fails to scan a curved vial label under bright overhead lighting. The scan eventually succeeds after she tilts the vial slightly. The MOST likely root cause was:</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>The barcode was the wrong type (UPC instead of Data Matrix).</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>Specular glare and curvature distortion prevented the scanner from reading the entire pattern in one frame.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>The vial was past its expiry date.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>The PIS database was offline.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">B.</span> Two classic enemies of barcode scanning are glossy curved surfaces (curvature distorts the pattern) and overhead lighting (glare creates a hot spot the camera can't see through). Tilting eliminates both.
+    <div class="tip">Train staff: "if it won't scan, change the angle before changing the workflow". Most failed scans recover within seconds with a tilt or a relight — bypassing the scan entirely is almost never the right answer.</div>
+  </div>
+</div>
+
+<!-- ============ Q19 MODERATE — TYPED ============ -->
+<div class="exercise tier-moderate" data-q="19">
+  <div class="ex-head">
+    <div class="ex-num">19</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>Why no workarounds?</h3>
+      <div class="ex-modality">Short answer · self-checked</div>
+    </div>
+  </div>
+  <p class="q-stem">A nurse at the bedside cannot get the patient wristband to scan. She knows the patient by name. Why is "manually type the patient ID and proceed" the wrong answer? Write 3–4 sentences.</p>
+  <textarea class="short-input" placeholder="Type your reasoning…"></textarea>
+  <div style="margin-top:12px"><button class="check-btn" data-reveal>Reveal model answer</button></div>
+  <div class="feedback">
+    <strong>Model answer.</strong> Manually typing defeats the entire purpose of BCMA. The scan is not just an identification step — it is an independent verification that what is in the nurse's hand truly matches what was ordered for THIS patient at THIS time. Knowing the patient's face is exactly the kind of human shortcut that wrong-patient errors are built on. The correct response is to obtain a fresh wristband or escalate to IT, not to bypass the safety net.
+    <div class="tip">"I knew the patient" is one of the most common phrases in serious medication-error root cause reports. Confidence is not verification.</div>
+  </div>
+</div>
+
+<!-- ============ Q20 MODERATE — ADC ============ -->
+<div class="exercise tier-moderate" data-q="20">
+  <div class="ex-head">
+    <div class="ex-num">20</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Moderate</span>
+      <h3>The ADC override</h3>
+      <div class="ex-modality">Single best answer</div>
+    </div>
+  </div>
+  <p class="q-stem">A nurse uses the ADC override function to remove furosemide 40 mg IV for a patient in acute pulmonary oedema, before the pharmacist has reviewed the order. From a system-design perspective, which of the following statements is MOST correct?</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>The override should be disabled at all times — patient safety always trumps speed.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>Override is acceptable for true time-critical emergencies, but every override must trigger a mandatory pharmacist follow-up review within a defined window.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>The override should be available for all orders to keep workflow smooth.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>The pharmacist should retroactively cancel the dose because the override was used.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">B.</span> The override feature exists for a reason — sometimes the patient cannot wait. The mitigation is not to remove the function but to surround it with rules: an override list limited to genuine emergency drugs, mandatory documentation of clinical justification, and a follow-up review by the pharmacist within (typically) 24 hours.
+    <div class="tip">Watch for override creep: when "convenient" drugs slowly get added to the override list. That's how a safety feature becomes a workaround.</div>
+  </div>
+</div>
+
+<!-- ============ Q21 EXAM — INTEGRATED CASE ============ -->
+<div class="exercise tier-exam" data-q="21">
+  <div class="ex-head">
+    <div class="ex-num">21</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Exam</span>
+      <h3>Closed-loop medication management</h3>
+      <div class="ex-modality">Single best answer · integrated case</div>
+    </div>
+  </div>
+  <p class="q-stem">A hospital wants to claim it has implemented "closed-loop medication management". Which of the following deployments BEST satisfies that definition?</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>CPOE only — the prescriber writes the order electronically.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">B</span><span>CPOE + PIS — the order flows from prescriber to pharmacist electronically, but nurses chart on paper.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">C</span><span>CPOE + PIS + ADC + BCMA all integrated — the order, dispense, administration, and documentation are linked end-to-end with barcode verification at the bedside.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>PIS + ADC only — pharmacy and ward storage are linked, regardless of the prescribing or administration steps.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">C.</span> Closed-loop means the loop literally closes: the BCMA scan at the bedside writes back to the EHR, which is the same record the prescriber wrote into in the first place. Break any link and the loop opens — that's where the most dangerous errors live.
+    <div class="tip">If the bedside scan does NOT update the medication administration record automatically, you don't have closed-loop. You have closed-eyes.</div>
+  </div>
+</div>
+
+<!-- ============ Q22 EXAM — CONTROLLED SUBSTANCE ============ -->
+<div class="exercise tier-exam" data-q="22">
+  <div class="ex-head">
+    <div class="ex-num">22</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Exam</span>
+      <h3>Controlled substance discrepancy</h3>
+      <div class="ex-modality">Single best answer · case</div>
+    </div>
+  </div>
+  <p class="q-stem">During a daily count of the controlled substance cabinet, the recorded quantity of fentanyl 100 mcg vials is 24, but only 22 are physically present. The PIS audit log shows no override and no missed scan. The MOST appropriate FIRST step is to:</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>Adjust the count in the system to 22 and document the discrepancy as routine variance.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">B</span><span>Wait until the next shift to recount, in case the missing vials are returned.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">C</span><span>Initiate a formal discrepancy investigation per institutional protocol — including witness recount, transaction review, and notification of pharmacy management.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>Issue a verbal warning to the most recent user of the cabinet.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">C.</span> Two missing fentanyl vials is never "routine variance". Discrepancy investigations exist precisely so that diversion is detected early and the chain of evidence is preserved. Adjusting the system silently is, in some jurisdictions, itself a regulatory offence.
+    <div class="tip">A useful rule of thumb: any controlled-substance count discrepancy that cannot be resolved within one shift is escalated. Period.</div>
+  </div>
+</div>
+
+<!-- ============ Q23 EXAM — TYPED INTEGRATION ============ -->
+<div class="exercise tier-exam" data-q="23">
+  <div class="ex-head">
+    <div class="ex-num">23</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Exam</span>
+      <h3>Design a safer workflow</h3>
+      <div class="ex-modality">Short answer · self-checked</div>
+    </div>
+  </div>
+  <p class="q-stem">Design a barcode-based dispensing checkpoint for a JUH satellite pharmacy. Identify (a) where in the workflow the scan happens, (b) what is being matched against what, and (c) what should happen if the scan fails. Aim for 4–6 sentences.</p>
+  <textarea class="short-input" placeholder="Step (a)…&#10;Step (b)…&#10;Step (c)…"></textarea>
+  <div style="margin-top:12px"><button class="check-btn" data-reveal>Reveal model answer</button></div>
+  <div class="feedback">
+    <strong>Strong answer.</strong>
+    <ul style="margin:8px 0 0 18px;padding:0">
+      <li><strong>(a)</strong> The scan happens at the moment the pharmacist selects the medication from the shelf, just before the label is applied — not after.</li>
+      <li><strong>(b)</strong> The scanned product GTIN is matched against the active order in the PIS for that patient, which is in turn matched against allergies, dose limits and lab values. The dispensing label is only released if all three match.</li>
+      <li><strong>(c)</strong> A failed scan triggers an on-screen alert, blocks label printing, and offers two paths: (i) re-scan after troubleshooting (angle, glare, label quality) or (ii) escalate to a senior pharmacist who must document the override. Manual override is logged and reviewed weekly.</li>
+    </ul>
+    <div class="tip">A good workflow design always names the failure mode and how it is handled — that is what distinguishes it from a wishlist.</div>
+  </div>
+</div>
+
+<!-- ============ Q24 EXAM — RFID FUTURE ============ -->
+<div class="exercise tier-exam" data-q="24">
+  <div class="ex-head">
+    <div class="ex-num">24</div>
+    <div class="ex-meta">
+      <span class="ex-tier">Exam</span>
+      <h3>Beyond barcodes — RFID</h3>
+      <div class="ex-modality">Single best answer</div>
+    </div>
+  </div>
+  <p class="q-stem">A pharmacy is considering replacing barcodes with RFID tags on every dose. Which is the BEST single advantage of RFID over 1D/2D barcodes in this setting?</p>
+  <div class="opts">
+    <button class="opt" data-correct="0"><span class="opt-letter">A</span><span>RFID tags cost less per item than printed barcodes.</span></button>
+    <button class="opt" data-correct="1"><span class="opt-letter">B</span><span>RFID can read multiple items at once without line-of-sight, enabling instant inventory counts and reducing manual scan time.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">C</span><span>RFID is universally regulated and supported by all hospital systems today.</span></button>
+    <button class="opt" data-correct="0"><span class="opt-letter">D</span><span>RFID is immune to environmental interference of any kind.</span></button>
+  </div>
+  <div class="feedback">
+    <span class="verdict v-correct">B.</span> RFID's killer feature is bulk, no-line-of-sight reading: a whole tray of vials can be counted in one second. Cost (still higher per unit than print), regulation (still patchy), and interference (metal and liquids degrade signals) are all real limitations.
+    <div class="tip">RFID is best deployed where the labour saving outweighs the per-tag cost — typically high-value, low-volume items like crash carts, anaesthesia trays, and biologics. Not yet a good fit for paracetamol.</div>
+  </div>
+</div>
+
+</section>
+
+<!-- ========== CAPSTONE ========== -->
+<section class="section" id="capstone">
+  <div class="section-head">
+    <div class="kicker">Wrap-up</div>
+    <h2>You've finished Week 8.</h2>
+    <p>Twenty-four exercises across two domains. Review your tally below, then download the offline reference and bring any questions to next week's lecture.</p>
+  </div>
+  <div class="exercise" style="background:linear-gradient(135deg,#fff 0%,var(--plum-soft) 100%);padding:48px;text-align:center">
+    <div style="font-family:'Fraunces',serif;font-size:64px;font-weight:900;color:var(--plum);line-height:1" id="finalScore">— / 24</div>
+    <p style="margin:18px 0 0;color:var(--ink-2);font-size:16px">Aim for 18+ on first attempt. If you missed an exam-tier question, revisit the relevant lecture slide before the in-person tutorial.</p>
+    <div style="margin-top:28px"><button class="dl-btn" id="dlBtn2">⬇ Download full module as .docx</button></div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand-mark">SM</div>
+  <h3>Dr. Samar J. Melhem</h3>
+  <p>Assistant Professor of Digital Health &amp; Health Informatics</p>
+  <p>School of Pharmacy · University of Jordan</p>
+  <p><a href="mailto:sa.melhem@ju.edu.jo">sa.melhem@ju.edu.jo</a> &nbsp;·&nbsp; Office 225</p>
+  <p style="margin-top:18px;font-size:11px;color:#6b7280">Informatics in Pharmacy Practice · Week 8 · Pharmacy Information Systems &amp; Automation</p>
+</footer>
+
+<script>
+// ====== STATE ======
+const state = { answered:0, correct:0, total:24 };
+
+// ====== MCQ ======
+document.querySelectorAll('.exercise').forEach(ex => {
+  // Group MCQ options by their parent .opts so EMQs with multiple opt groups work independently
+  ex.querySelectorAll('.opts').forEach(group => {
+    let answeredThisGroup = false;
+    group.querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (answeredThisGroup) return;
+        answeredThisGroup = true;
+        const correct = btn.dataset.correct === '1';
+        group.querySelectorAll('.opt').forEach(b => {
+          if (b.dataset.correct === '1') b.classList.add('correct');
+          else b.classList.add('dimmed');
+        });
+        if (!correct) btn.classList.add('wrong');
+        // show feedback (only first time for the exercise)
+        const fb = ex.querySelector('.feedback');
+        if (fb && !ex.dataset.scored) {
+          fb.classList.add('show');
+          ex.dataset.scored = '1';
+          state.answered++;
+          if (correct) state.correct++;
+          updateProgress();
+        }
+      });
+    });
+  });
+
+  // reveal-answer buttons (typed responses)
+  ex.querySelectorAll('[data-reveal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const fb = ex.querySelector('.feedback');
+      if (fb) fb.classList.add('show');
+      if (!ex.dataset.scored) {
+        ex.dataset.scored = '1';
+        state.answered++;
+        state.correct++; // self-checked counts as attempted
+        updateProgress();
+      }
+      btn.style.display = 'none';
+    });
+  });
+});
+
+// ====== MATCH ======
+document.querySelectorAll('[data-match-grid]').forEach(grid => {
+  let pickedL = null;
+  const total = grid.querySelectorAll('[data-side="L"]').length;
+  let matched = 0;
+  const ex = grid.closest('.exercise');
+  grid.querySelectorAll('.match-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (item.classList.contains('matched-ok')) return;
+      if (item.dataset.side === 'L') {
+        grid.querySelectorAll('[data-side="L"]').forEach(i => i.classList.remove('selected'));
+        item.classList.add('selected');
+        pickedL = item;
+      } else if (pickedL) {
+        if (item.dataset.key === pickedL.dataset.key) {
+          item.classList.add('matched-ok');
+          pickedL.classList.add('matched-ok');
+          pickedL.classList.remove('selected');
+          pickedL = null;
+          matched++;
+          if (matched === total && !ex.dataset.scored) {
+            ex.dataset.scored = '1';
+            ex.querySelector('.feedback').classList.add('show');
+            state.answered++;
+            state.correct++;
+            updateProgress();
+          }
+        } else {
+          item.classList.add('matched-bad');
+          setTimeout(()=>item.classList.remove('matched-bad'), 600);
+        }
+      }
+    });
+  });
+});
+
+// ====== PROGRESS ======
+function updateProgress() {
+  document.getElementById('pText').textContent = `${state.answered} / ${state.total} answered`;
+  document.getElementById('pFill').style.width = `${(state.answered/state.total)*100}%`;
+  document.getElementById('pScore').textContent = `Score: ${state.correct}/${state.answered}`;
+  document.getElementById('finalScore').textContent = `${state.correct} / ${state.total}`;
+}
+
+// ====== TOPNAV ======
+document.querySelectorAll('.topnav button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.topnav button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const t = document.getElementById(b.dataset.jump);
+    if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+
+// ====== DOCX DOWNLOAD (browser-side) ======
+async function generateDocx() {
+  // Build minimal Word OOXML using JSZip
+  const zip = new JSZip();
+
+  const escape = s => String(s).replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+
+  // Collect all exercises from the DOM
+  const exercises = [];
+  document.querySelectorAll('.exercise[data-q]').forEach(ex => {
+    const num = ex.querySelector('.ex-num')?.textContent || '';
+    const tier = ex.querySelector('.ex-tier')?.textContent || '';
+    const title = ex.querySelector('.ex-meta h3')?.textContent || '';
+    const stems = Array.from(ex.querySelectorAll('.q-stem')).map(p=>p.textContent.trim());
+    const optGroups = [];
+    ex.querySelectorAll('.opts').forEach(g => {
+      const opts = Array.from(g.querySelectorAll('.opt')).map(b => ({
+        letter: b.querySelector('.opt-letter')?.textContent || '',
+        text: b.querySelector('span:last-child')?.textContent || '',
+        correct: b.dataset.correct === '1'
+      }));
+      optGroups.push(opts);
+    });
+    const fb = ex.querySelector('.feedback')?.textContent.replace(/\s+/g,' ').trim() || '';
+    exercises.push({num,tier,title,stems,optGroups,fb});
+  });
+
+  const para = (text, opts={}) => {
+    const {bold=false, size=22, color="000000", spaceAfter=120} = opts;
+    return `<w:p><w:pPr><w:spacing w:after="${spaceAfter}"/></w:pPr><w:r><w:rPr>${bold?'<w:b/>':''}<w:sz w:val="${size}"/><w:color w:val="${color}"/></w:rPr><w:t xml:space="preserve">${escape(text)}</w:t></w:r></w:p>`;
+  };
+
+  let body = '';
+  body += para('Week 8 — Interactive Practice Module', {bold:true, size:36, color:'5B2A86'});
+  body += para('Pharmacy Information Systems & Pharmacy Automation', {size:26, color:'0A7E8C'});
+  body += para('Dr. Samar J. Melhem · Informatics in Pharmacy Practice · 5th Year B.Pharm · University of Jordan', {size:18, color:'666666', spaceAfter:240});
+  body += para('Offline reference copy of all 24 exercises with model answers and tips.', {size:20, color:'333333', spaceAfter:360});
+
+  exercises.forEach(ex => {
+    body += para(`Q${ex.num}  [${ex.tier}]  ${ex.title}`, {bold:true, size:24, color:'0D1B2A', spaceAfter:80});
+    ex.stems.forEach(s => { body += para(s, {size:20, spaceAfter:80}); });
+    ex.optGroups.forEach((opts, gi) => {
+      opts.forEach(o => {
+        const marker = o.correct ? '✓' : '○';
+        body += para(`   ${marker} ${o.letter}.  ${o.text}`, {size:20, color: o.correct?'3F6B3A':'333333', spaceAfter:60});
+      });
+      if (gi < ex.optGroups.length-1) body += para('', {size:18, spaceAfter:80});
+    });
+    if (ex.fb) body += para('Answer & explanation: '+ex.fb, {size:18, color:'5B2A86', spaceAfter:280});
+  });
+
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`;
+
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+  zip.file('[Content_Types].xml', contentTypes);
+  zip.folder('_rels').file('.rels', rels);
+  zip.folder('word').file('document.xml', documentXml);
+
+  const blob = await zip.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Week8_Interactive_Module_Offline.docx';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById('dlBtn').addEventListener('click', generateDocx);
+document.getElementById('dlBtn2').addEventListener('click', generateDocx);
+</script>
+</body>
+</html>
